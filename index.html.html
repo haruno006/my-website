@@ -1,0 +1,221 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif;background:transparent;}
+
+.app{background:#fff;border-radius:14px;overflow:hidden;border:1.5px solid #d0e8f8;max-width:440px;margin:0 auto;}
+
+.header{background:#67AADB;color:#fff;text-align:center;padding:16px 20px 13px;}
+.header-sub{font-size:11px;letter-spacing:.18em;opacity:.85;margin-bottom:3px;font-weight:600;}
+.header-title{font-size:18px;font-weight:800;}
+
+.tabs{display:flex;background:#f5faff;border-bottom:2px solid #d0e8f8;}
+.tab{flex:1;padding:11px 6px;font-size:14px;font-weight:700;text-align:center;cursor:pointer;color:#8ab0cc;border-bottom:3px solid transparent;margin-bottom:-2px;line-height:1.35;background:none;border-top:none;border-left:none;border-right:none;font-family:inherit;outline:none;transition:color .15s;}
+.tab.active{color:#67AADB;border-bottom-color:#67AADB;}
+
+.pane{display:none;padding:18px 16px;}
+.pane.active{display:block;}
+
+.note{background:#e4f2fb;border-left:3px solid #67AADB;border-radius:0 8px 8px 0;padding:10px 13px;font-size:13px;font-weight:500;color:#1a5a8a;line-height:1.65;margin-bottom:18px;}
+
+.field{margin-bottom:16px;}
+.field-label{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:800;color:#2a5a7a;margin-bottom:7px;}
+.badge-tax{font-size:11px;font-weight:700;background:#67AADB;color:#fff;border-radius:4px;padding:2px 7px;}
+
+.amount-wrap{display:flex;align-items:stretch;border:2px solid #67AADB;border-radius:10px;overflow:hidden;background:#fff;}
+.yen{background:#67AADB;color:#fff;font-size:20px;font-weight:800;padding:11px 14px;display:flex;align-items:center;flex-shrink:0;}
+.amount-input{border:none;outline:none;font-size:24px;font-weight:800;padding:11px 11px;color:#0d1e2e;width:100%;background:#fff;font-family:inherit;}
+.amount-input::placeholder{color:#c8dcea;font-weight:400;}
+
+.rates{display:flex;flex-direction:column;gap:9px;}
+.rate-item{display:flex;align-items:center;gap:8px;}
+.rate-label{font-size:13px;font-weight:700;color:#2a5a7a;width:100px;flex-shrink:0;}
+.rate-wrap{display:flex;align-items:center;border:1.5px solid #b8d8ee;border-radius:8px;background:#fff;flex:1;overflow:hidden;}
+.rate-input{border:none;outline:none;font-size:16px;font-weight:700;padding:9px 10px;color:#0d1e2e;width:100%;background:#fff;font-family:inherit;}
+.pct{font-size:13px;font-weight:700;color:#5a9ab8;padding-right:10px;flex-shrink:0;}
+
+.divider{height:1px;background:#d8ecf8;margin:18px 0;}
+
+.result-card{background:#fff;border:1.5px solid #d0e8f8;border-radius:11px;overflow:hidden;margin-bottom:10px;}
+.result-card-title{background:#deeef8;font-size:12px;font-weight:800;color:#2a6a9a;padding:8px 13px;letter-spacing:.04em;}
+.result-row{display:flex;justify-content:space-between;align-items:center;padding:11px 13px;border-top:1px solid #eef6fc;gap:8px;}
+.result-row:first-of-type{border-top:none;}
+.result-row.subtotal{background:#f0f7fd;border-top:1.5px solid #c8e4f4;}
+.result-row.deduct-total{background:#fff0f0;border-top:1.5px solid #ecc8c8;}
+
+.r-label{font-size:13.5px;color:#2a4a6a;font-weight:600;display:flex;align-items:center;gap:5px;flex-wrap:wrap;line-height:1.35;}
+.r-label.bold{font-weight:800;color:#0d2a4a;}
+.r-label.bold-red{font-weight:800;color:#6a0a0a;}
+.r-val{font-size:15px;font-weight:800;font-family:inherit;color:#0d1e2e;white-space:nowrap;flex-shrink:0;}
+.r-val.lg{font-size:17px;}
+.r-val.minus{color:#b82020;}
+.r-val.plus{color:#0a6a3a;}
+
+.badge-pct{font-size:10px;font-weight:800;border-radius:3px;padding:2px 5px;}
+.badge-blue{background:#67AADB;color:#fff;}
+.badge-red{background:#f8d0d0;color:#8a2020;}
+
+.final-box{background:#67AADB;border-radius:11px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px;}
+.final-label{font-size:15px;font-weight:800;color:#fff;}
+.final-val{font-size:26px;font-weight:800;color:#fff;font-family:inherit;white-space:nowrap;}
+
+.tax-note{background:#fffbe6;border:1.5px solid #e8c840;border-radius:10px;padding:11px 13px;font-size:13px;font-weight:500;color:#6a4a08;line-height:1.65;margin-bottom:10px;}
+.tax-note strong{font-weight:800;}
+
+.reset-btn{width:100%;background:#fff;border:1.5px solid #b8d8ee;color:#5a8aaa;border-radius:9px;padding:11px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .15s;}
+.reset-btn:hover{border-color:#67AADB;color:#67AADB;}
+</style>
+
+<div class="app">
+  <div class="header">
+    <div class="header-sub">STUDIO SPICA</div>
+    <div class="header-title">請求金額計算</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" id="tab-inv" onclick="switchTab('inv')">インボイス登録あり</button>
+    <button class="tab" id="tab-no" onclick="switchTab('no')">インボイス登録なし</button>
+  </div>
+
+  <div class="pane active" id="pane-inv">
+    <div class="note">消費税を上乗せしてお支払いします。※ 見積金額は<strong>税抜</strong>で入力してください。</div>
+    <div class="field">
+      <div class="field-label">請求金額（見積金額）<span class="badge-tax">税抜</span></div>
+      <div class="amount-wrap">
+        <div class="yen">&#165;</div>
+        <input type="text" inputmode="numeric" class="amount-input" id="inv-amt" placeholder="0">
+      </div>
+    </div>
+    <div class="rates">
+      <div class="rate-item"><div class="rate-label">消費税率</div><div class="rate-wrap"><input type="text" inputmode="decimal" class="rate-input" id="inv-tax" value="10"><span class="pct">%</span></div></div>
+      <div class="rate-item"><div class="rate-label">差引運営費率</div><div class="rate-wrap"><input type="text" inputmode="decimal" class="rate-input" id="inv-fee" value="10"><span class="pct">%</span></div></div>
+      <div class="rate-item"><div class="rate-label">源泉徴収税率</div><div class="rate-wrap"><input type="text" inputmode="decimal" class="rate-input" id="inv-wht" value="10.21"><span class="pct">%</span></div></div>
+    </div>
+    <div id="inv-results" style="display:none;">
+      <div class="divider"></div>
+      <div class="result-card">
+        <div class="result-card-title">消費税の計算</div>
+        <div class="result-row"><span class="r-label">見積金額（税抜）</span><span class="r-val" id="i-base">&#165;0</span></div>
+        <div class="result-row"><span class="r-label">消費税 <span class="badge-pct badge-blue" id="i-tax-b">10%</span></span><span class="r-val plus" id="i-tax">+&#165;0</span></div>
+        <div class="result-row subtotal"><span class="r-label bold">税込合計</span><span class="r-val lg" id="i-gross">&#165;0</span></div>
+      </div>
+      <div class="result-card">
+        <div class="result-card-title">差引の計算（税込合計から）</div>
+        <div class="result-row"><span class="r-label">差引運営費 <span class="badge-pct badge-red" id="i-fee-b">10%</span></span><span class="r-val minus" id="i-fee">-&#165;0</span></div>
+        <div class="result-row"><span class="r-label">源泉徴収税 <span class="badge-pct badge-red" id="i-wht-b">10.21%</span></span><span class="r-val minus" id="i-wht">-&#165;0</span></div>
+        <div class="result-row deduct-total"><span class="r-label bold-red">差引合計</span><span class="r-val lg minus" id="i-deduct">-&#165;0</span></div>
+      </div>
+      <div class="final-box"><span class="final-label">入金される金額</span><span class="final-val" id="i-final">&#165;0</span></div>
+      <div class="tax-note">&#x1F4A1; <strong>源泉徴収税は確定申告時に精算されます。</strong>払いすぎた分は返金される場合がありますので、確定申告をお忘れなく！</div>
+      <button class="reset-btn" id="inv-reset">リセット</button>
+    </div>
+  </div>
+
+  <div class="pane" id="pane-no">
+    <div class="note">消費税分を差し引いてお支払いします。※ 見積金額は<strong>税込</strong>で入力してください。</div>
+    <div class="field">
+      <div class="field-label">請求金額（見積金額）<span class="badge-tax">税込</span></div>
+      <div class="amount-wrap">
+        <div class="yen">&#165;</div>
+        <input type="text" inputmode="numeric" class="amount-input" id="no-amt" placeholder="0">
+      </div>
+    </div>
+    <div class="rates">
+      <div class="rate-item"><div class="rate-label">消費税率</div><div class="rate-wrap"><input type="text" inputmode="decimal" class="rate-input" id="no-tax" value="10"><span class="pct">%</span></div></div>
+      <div class="rate-item"><div class="rate-label">差引運営費率</div><div class="rate-wrap"><input type="text" inputmode="decimal" class="rate-input" id="no-fee" value="10"><span class="pct">%</span></div></div>
+      <div class="rate-item"><div class="rate-label">源泉徴収税率</div><div class="rate-wrap"><input type="text" inputmode="decimal" class="rate-input" id="no-wht" value="10.21"><span class="pct">%</span></div></div>
+    </div>
+    <div id="no-results" style="display:none;">
+      <div class="divider"></div>
+      <div class="result-card">
+        <div class="result-card-title">消費税の計算</div>
+        <div class="result-row"><span class="r-label">見積金額（税込）</span><span class="r-val" id="n-gross">&#165;0</span></div>
+        <div class="result-row"><span class="r-label">消費税相当額 <span class="badge-pct badge-red" id="n-tax-b">10%</span></span><span class="r-val minus" id="n-tax">-&#165;0</span></div>
+        <div class="result-row subtotal"><span class="r-label bold">税抜合計</span><span class="r-val lg" id="n-base">&#165;0</span></div>
+      </div>
+      <div class="result-card">
+        <div class="result-card-title">差引の計算（税込金額から）</div>
+        <div class="result-row"><span class="r-label">差引運営費 <span class="badge-pct badge-red" id="n-fee-b">10%</span></span><span class="r-val minus" id="n-fee">-&#165;0</span></div>
+        <div class="result-row"><span class="r-label">源泉徴収税 <span class="badge-pct badge-red" id="n-wht-b">10.21%</span></span><span class="r-val minus" id="n-wht">-&#165;0</span></div>
+        <div class="result-row deduct-total"><span class="r-label bold-red">差引合計</span><span class="r-val lg minus" id="n-deduct">-&#165;0</span></div>
+      </div>
+      <div class="final-box"><span class="final-label">入金される金額</span><span class="final-val" id="n-final">&#165;0</span></div>
+      <div class="tax-note">&#x1F4A1; <strong>源泉徴収税は確定申告時に精算されます。</strong>払いすぎた分は返金される場合がありますので、確定申告をお忘れなく！</div>
+      <button class="reset-btn" id="no-reset">リセット</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function fmt(n){return'\u00a5'+Math.round(n).toLocaleString('ja-JP');}
+function fmtPct(v){var n=parseFloat(v);return isNaN(n)?'0%':n.toFixed(2).replace(/\.?0+$/,'')+'%';}
+function toNum(v){return parseFloat(String(v).replace(/,/g,'').replace(/[^\d.]/g,''))||0;}
+function switchTab(t){
+  document.getElementById('tab-inv').classList.toggle('active',t==='inv');
+  document.getElementById('tab-no').classList.toggle('active',t==='no');
+  document.getElementById('pane-inv').classList.toggle('active',t==='inv');
+  document.getElementById('pane-no').classList.toggle('active',t==='no');
+}
+function calcInv(){
+  var amt=toNum(document.getElementById('inv-amt').value);
+  if(amt<=0){document.getElementById('inv-results').style.display='none';return;}
+  var taxR=toNum(document.getElementById('inv-tax').value)/100;
+  var feeR=toNum(document.getElementById('inv-fee').value)/100;
+  var whtR=toNum(document.getElementById('inv-wht').value)/100;
+  var tax=amt*taxR,gross=amt+tax,fee=gross*feeR,wht=gross*whtR,deduct=fee+wht,final=gross-deduct;
+  document.getElementById('i-base').textContent=fmt(amt);
+  document.getElementById('i-tax').textContent='+'+fmt(tax);
+  document.getElementById('i-tax-b').textContent=fmtPct(document.getElementById('inv-tax').value);
+  document.getElementById('i-gross').textContent=fmt(gross);
+  document.getElementById('i-fee').textContent='-'+fmt(fee);
+  document.getElementById('i-fee-b').textContent=fmtPct(document.getElementById('inv-fee').value);
+  document.getElementById('i-wht').textContent='-'+fmt(wht);
+  document.getElementById('i-wht-b').textContent=fmtPct(document.getElementById('inv-wht').value);
+  document.getElementById('i-deduct').textContent='-'+fmt(deduct);
+  document.getElementById('i-final').textContent=fmt(final);
+  document.getElementById('inv-results').style.display='';
+}
+function calcNo(){
+  var gross=toNum(document.getElementById('no-amt').value);
+  if(gross<=0){document.getElementById('no-results').style.display='none';return;}
+  var taxR=toNum(document.getElementById('no-tax').value)/100;
+  var feeR=toNum(document.getElementById('no-fee').value)/100;
+  var whtR=toNum(document.getElementById('no-wht').value)/100;
+  var base=gross/(1+taxR),tax=gross-base,fee=gross*feeR,wht=gross*whtR,deduct=fee+wht,final=gross-deduct;
+  document.getElementById('n-gross').textContent=fmt(gross);
+  document.getElementById('n-tax').textContent='-'+fmt(tax);
+  document.getElementById('n-tax-b').textContent=fmtPct(document.getElementById('no-tax').value);
+  document.getElementById('n-base').textContent=fmt(base);
+  document.getElementById('n-fee').textContent='-'+fmt(fee);
+  document.getElementById('n-fee-b').textContent=fmtPct(document.getElementById('no-fee').value);
+  document.getElementById('n-wht').textContent='-'+fmt(wht);
+  document.getElementById('n-wht-b').textContent=fmtPct(document.getElementById('no-wht').value);
+  document.getElementById('n-deduct').textContent='-'+fmt(deduct);
+  document.getElementById('n-final').textContent=fmt(final);
+  document.getElementById('no-results').style.display='';
+}
+window.addEventListener('DOMContentLoaded',function(){
+  ['inv-amt','inv-tax','inv-fee','inv-wht'].forEach(function(id){
+    var el=document.getElementById(id);
+    ['input','change','keyup'].forEach(function(ev){el.addEventListener(ev,calcInv);});
+  });
+  ['no-amt','no-tax','no-fee','no-wht'].forEach(function(id){
+    var el=document.getElementById(id);
+    ['input','change','keyup'].forEach(function(ev){el.addEventListener(ev,calcNo);});
+  });
+  document.getElementById('inv-reset').addEventListener('click',function(){
+    document.getElementById('inv-amt').value='';
+    document.getElementById('inv-tax').value='10';
+    document.getElementById('inv-fee').value='10';
+    document.getElementById('inv-wht').value='10.21';
+    document.getElementById('inv-results').style.display='none';
+  });
+  document.getElementById('no-reset').addEventListener('click',function(){
+    document.getElementById('no-amt').value='';
+    document.getElementById('no-tax').value='10';
+    document.getElementById('no-fee').value='10';
+    document.getElementById('no-wht').value='10.21';
+    document.getElementById('no-results').style.display='none';
+  });
+});
+</script>
